@@ -53,7 +53,9 @@ npm run build:client
 
 ### 公开仓库 CI 复验
 
-GitHub Actions 工作流 [CI](https://github.com/kernpad/dsh-github-console/actions/workflows/ci.yml) 在 Ubuntu 与 Windows 上运行 Node.js 22.x、24.x，共 4 个矩阵任务。首次运行因缺陷 #5，Node.js 22 两个任务失败而 Node.js 24 通过。修复提交推送后，CI 结果将在完成后记录于此。
+GitHub Actions 工作流 [CI](https://github.com/kernpad/dsh-github-console/actions/workflows/ci.yml) 在 Ubuntu 与 Windows 上运行 Node.js 22.x、24.x，共 4 个矩阵任务。首次运行（[run 51835030280](https://github.com/kernpad/dsh-github-console/actions/runs/51835030280)，提交 `0f7dd4d`）因缺陷 #5，Node.js 22 两个任务失败而 Node.js 24 通过。
+
+修复提交 `febc02af33d160363bd86823ea3c6b56d41943d1` 推送后，[run 51835766479](https://github.com/kernpad/dsh-github-console/actions/runs/51835766479)（run #2、attempt 1）于 2026-12-26 03:22（Asia/Shanghai）完成，**结论 `success`**：`ubuntu-latest` / `windows-latest` 与 Node.js `22.x` / `24.x` 的 4 个矩阵任务全部成功，每个任务均通过“Run tests”和“Check syntax”步骤。以上运行 ID、head SHA、状态与结论由连接真实 GitHub 的 `github_actions` 工具核对，本段随后随文档提交。
 
 ## 2. 真实 GitHub 手动验收
 
@@ -141,4 +143,4 @@ mock 未证明真实写入，未对真实写表单完整提交或 `confirmAction
 - **环境范围**：只在 Windows + DSH `0.3.0-rc.5`、GitHub.com、一个私有测试仓库、一个细粒度 PAT 上真实验证；未覆盖 GitHub Enterprise、企业代理、组织审批、多账户、其他 DSH 版本。
 - **界面交互范围**：未逐一验证全部分页、Actions 状态筛选组合、日志复制/清除、EN 模式所有写表单；这些属于已有实现的非关键交互，后续改动应继续用真实或更完整浏览器测试补充。
 - **其他限制**：日志只展示文本不是流式；不支持 workflow dispatch/编辑、仓库文件写入、Issue 删除、评论删除、OAuth/GitHub App。
-- **隐私与清理**：交付仓库不包含令牌、当前用户连接截图或真实业务仓库内容。包含的 01/02 为未连接界面，03/04/05 为专用合成测试仓库，可随项目公开展示。独立测试仓库仅含合成夹具，验收后可删除；本地测试临时目录/凭据辅助脚本应在发布前清理，本地策略已恢复只读。
+- **隐私与清理**：交付仓库不包含令牌、当前用户连接截图或真实业务仓库内容。包含的 01/02 为未连接界面，03/04/05 为专用合成测试仓库，可随项目公开展示。独立测试仓库仅含合成夹具，验收后可删除；本地测试临时目录、凭据辅助脚本和 recall 文件已清理，本地策略已恢复只读。
