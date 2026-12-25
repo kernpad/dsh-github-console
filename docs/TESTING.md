@@ -4,7 +4,7 @@
 
 验证日期：2026-12-26（Asia/Shanghai）。本记录包含首次安装、浏览器 mock 冒烟、真实 GitHub 只读回归，以及经用户授权的真实写入与 Actions 手动验收。
 
-环境：Windows · DeepSeek Harness `0.3.0-rc.5` · DSH 内置 Electron `44.11.5` / Node `24.22.3` · 命令行测试使用 Node `v26.14.0` · Web GUI `http://127.0.0.1:23842`
+环境：Windows · DeepSeek Harness `0.3.0-rc.5` · DSH 内置 Electron `44.11.5` / Node `24.22.3` · 命令行兼容性验证使用 Node `v22.24.0`、`v24.12.0` 与 `v26.14.0` · GitHub Actions 使用 Ubuntu / Windows 与 Node 22.x / 24.x · Web GUI `http://127.0.0.1:23842`
 
 ## 结论摘要
 
@@ -31,7 +31,7 @@ npm run check
 npm run build:client
 ```
 
-最后一次 `npm test`：**25 项测试全部通过**（0 失败、0 跳过，约 179 ms）。`npm run check` 对 `index.js`、`lib/console.js`、`lib/github-client.js`、`lib/zip.js`、`client.js` 的语法检查通过。Node 不能直接对 `.jsx` 扩展名执行 `--check`，客户端源码语法由固定版本 esbuild 的成功构建及 `client.js` 检查覆盖。
+最终 `npm test`：**25 项测试全部通过**（0 失败、0 跳过，本轮本机约 192 ms）。同一套件通过 `npx --yes node@22.24.0 --test test/console.test.mjs` 与 `npx --yes node@24.12.0 --test test/console.test.mjs` 复验，分别 25/25 通过。`npm run check` 对 `index.js`、`lib/console.js`、`lib/github-client.js`、`lib/zip.js`、`client.js` 的语法检查通过。Node 不能直接对 `.jsx` 扩展名执行 `--check`，客户端源码语法由固定版本 esbuild 的成功构建及 `client.js` 检查覆盖。
 
 | 组 | 验证点 |
 | --- | --- |
@@ -49,6 +49,11 @@ npm run build:client
 | 2 | 点击真实 Issue 后详情报 `Unknown GitHub Console method: getIssue` | 客户端调用 `getIssue`，服务端 RPC 分发只注册了内部别名 `issue`。同时注册 `getIssue` 与兼容别名 | 单测；真实页面查看公共及测试仓库 Issue 详情成功 |
 | 3 | 从界面创建 PR 时提示 `head must be a branch name or owner:branch.`，即使填写的是合法分支 `feature/manual-pr` | `createPull` 的 head 正则漏掉 `/`。按 Git 分支引用规则修正 head/base 校验，允许分支名与 `owner:branch`，仍拒绝畸形、空白与 `..` | 单测；真实界面成功创建 PR #2 |
 | 4 | 真实 `github_pr list` 返回工具输出错误 `value is not lossless JSON` | PR 映射器把缺失的可选计数字段写为 `undefined`，JSON 序列化时被省略导致 DSH 输出校验失败。列表映射不再产生 `undefined` 字段 | 单测断言 JSON 往返一致；真实 `github_pr list` 与详情成功 |
+| 5 | 首次公开 CI 的 Node.js 22 两个平台任务失败：`timed out requests produce a stable timeout error` 报 `Promise resolution is still pending but the event loop has already resolved`，随后测试被 `cancelledByParent` 级联取消 | `AbortSignal.timeout` 在 Node.js 22 使用 unref 计时器；只等待 abort 信号的测试替身没有其他活动句柄，Node 测试运行器先判定事件循环已清空。`lib/github-client.js` 改用 `AbortController` 加显式 `setTimeout`，计时器覆盖重定向与正文读取、结束时在 `finally` 清除，并统一映射为 `timeout` | Node 22.24 本地复现失败；修复后 Node 22.24 / 24.12 / 26.14 均 25/25 通过，公开仓库 CI 复验见下 |
+
+### 公开仓库 CI 复验
+
+GitHub Actions 工作流 [CI](https://github.com/kernpad/dsh-github-console/actions/workflows/ci.yml) 在 Ubuntu 与 Windows 上运行 Node.js 22.x、24.x，共 4 个矩阵任务。首次运行因缺陷 #5，Node.js 22 两个任务失败而 Node.js 24 通过。修复提交推送后，CI 结果将在完成后记录于此。
 
 ## 2. 真实 GitHub 手动验收
 

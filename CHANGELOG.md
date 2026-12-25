@@ -28,3 +28,4 @@
 - 非空 Issue 详情可正常通过前端 RPC 读取（补齐 `getIssue` 分发并保留旧的 `issue` 别名）。
 - 创建 Pull Request 时正确接受 `feature/branch` 与 `owner:feature/branch` 形式，同时继续拒绝畸形引用。
 - `github_pr` 列表等工具结果不再包含 `undefined` 字段，工具输出可被 DSH 无损序列化。
+- 请求超时改用显式 `AbortController` 计时器，在 Node.js 22 下也能稳定中止挂起的请求并映射为 `timeout` 错误；请求结束或失败后清理计时器。

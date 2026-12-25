@@ -1,5 +1,7 @@
 # GitHub 控制台 · `dsh-github-console`
 
+[![CI](https://github.com/kernpad/dsh-github-console/actions/workflows/ci.yml/badge.svg)](https://github.com/kernpad/dsh-github-console/actions/workflows/ci.yml)
+
 一个面向 **DeepSeek Harness（DSH）** 的 GitHub 控制台插件：在 DSH 界面内连接个人访问令牌（PAT），浏览仓库与代码，处理 Issues 和 Pull Request，查看 Actions 运行与日志，并把受写入策略保护的操作同时提供给 Agent 使用。
 
 > 版本：`1.0.0` · 许可：MIT · 运行时依赖：无（复用 DSH 宿主服务与 Node.js 内置模块）
@@ -14,8 +16,8 @@
   - 只读：仓库列表/搜索、分支切换、目录与文件内容、提交记录、Issues 详情与评论、PR 概览/变更文件/提交/审查与评论、Actions 运行/任务/真实日志。
   - 写入：在临时开启写入并仅白名单该测试仓库后，从界面真实创建 Issue、评论、编辑并关闭 Issue、指派；真实创建 PR、评论、提交审查、经确认框合并；真实重跑失败任务与取消进行中的工作流。还通过 Agent `github_issue` 工具真实创建、评论并关闭 Issue。
   - 收尾：验收后已关闭写入并清空白名单、恢复只读策略；测试仓库是独立可删除的合成沙盒，不涉及用户业务仓库。
-- 真实验收发现并修复了四处问题：仓库首屏空查询误报校验错误；Issue 详情缺少 `getIssue` RPC 分发；创建 PR 时含 `/` 的分支名被误判为非法；`github_pr` 列表工具结果含 `undefined` 导致工具输出序列化失败。均补充回归测试并在真实页面或工具中复测，详见[验证记录](docs/TESTING.md)。
-- 自动化单元/集成测试 **25 项通过**；另保留了开发阶段浏览器 mock 的历史记录。mock 不用于声称真实 GitHub 写入成功。
+- 验收与发布过程中发现并修复了五处问题：仓库首屏空查询误报校验错误；Issue 详情缺少 `getIssue` RPC 分发；创建 PR 时含 `/` 的分支名被误判为非法；`github_pr` 列表工具结果含 `undefined` 导致工具输出序列化失败；请求超时计时器在 Node.js 22 下未保持事件循环导致测试挂起。均已补充回归并复测，详见[验证记录](docs/TESTING.md)。
+- 自动化单元/集成测试 **25 项通过**，同一套件已在 Node.js 22.24、24.12 与 26.14 本地验证，并由 GitHub Actions 在 Ubuntu 与 Windows 上对 Node.js 22 / 24 运行。另保留了开发阶段浏览器 mock 的历史记录；mock 不用于声称真实 GitHub 写入成功。
 
 ## 功能
 
@@ -129,7 +131,7 @@ dsh-github-console/
 
 ## 开发与构建
 
-要求：当前实测环境为 Windows + DSH `0.3.0-rc.5`（内置 Electron 44 / Node 24）。源码为 ESM，无第三方运行时依赖。
+要求：Node.js 22 或更高版本；当前在 Node.js 22.24、24.12、26.14 上验证测试套件，DSH 实测环境为 Windows + `0.3.0-rc.5`（内置 Electron 44 / Node 24）。源码为 ESM，无第三方运行时依赖。
 
 ```powershell
 # 在项目目录运行测试
