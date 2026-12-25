@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "GitHub 控制台",
+    "description": "用个人访问令牌连接 GitHub，在一个安全工作台里浏览仓库、处理 Issue 与 PR、查看和管控 Actions。"
+  }
+}

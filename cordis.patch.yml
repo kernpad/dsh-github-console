@@ -1,0 +1,12 @@
+- insert:
+    - id: dsh-github-console
+      name: dsh-github-console
+      config:
+        apiBaseUrl: https://api.github.com
+        writeEnabled: false
+        allowedRepos: []
+        defaultRepo: ""
+        timeoutMs: 20000
+        maxItems: 30
+        maxBodyChars: 20000
+        maxLogChars: 30000

@@ -1,0 +1,64 @@
+{
+  "name": "dsh-github-console",
+  "version": "1.0.0",
+  "description": "GitHub console for DeepSeek Harness — PAT connection, repository browsing, issues, pull requests, Actions, and guarded writes.",
+  "type": "module",
+  "main": "./index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kernpad/dsh-github-console.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kernpad/dsh-github-console/issues"
+  },
+  "homepage": "https://github.com/kernpad/dsh-github-console#readme",
+  "author": "kernpad",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "github",
+    "pull-requests",
+    "actions"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "client.js",
+    "client.src.jsx",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "docs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check index.js && node --check lib/console.js && node --check lib/github-client.js && node --check lib/zip.js && node --check client.js",
+    "build:client": "npx --yes esbuild@0.28.2 client.src.jsx --outfile=client.js --jsx-factory=h --jsx-fragment=Fragment --format=iife --target=es2020"
+  },
+  "license": "MIT"
+}

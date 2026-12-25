@@ -1,0 +1,18 @@
+# Dependencies and package output
+node_modules/
+*.tgz
+
+# Test and runtime output
+coverage/
+*.log
+*.cpuprofile
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
